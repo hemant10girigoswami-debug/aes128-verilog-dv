@@ -1,45 +1,59 @@
 // AES ShiftRows
-// State layout: 128-bit state_in is 16 bytes, byte i = state_in[i*8 +: 8]
-// Column-major: byte0..3 = column0 (row0..row3), byte4..7 = column1, etc.
 //
-//   Column:   0    1    2    3
-//   Row0:   s0   s4   s8   s12
-//   Row1:   s1   s5   s9   s13
-//   Row2:   s2   s6   s10  s14
-//   Row3:   s3   s7   s11  s15
+// Standard AES byte ordering:
+// byte 0 = state[127:120]
+// byte 1 = state[119:112]
+// ...
+// byte 15 = state[7:0]
 //
-// ShiftRows: row r is cyclically shifted LEFT by r positions.
-//   Row0: no shift
-//   Row1: shift left 1  -> s5, s9, s13, s1
-//   Row2: shift left 2  -> s10, s14, s2, s6
-//   Row3: shift left 3  -> s15, s3, s7, s11
+// State:
+//
+//        Column 0   Column 1   Column 2   Column 3
+// Row 0     s0         s4         s8        s12
+// Row 1     s1         s5         s9        s13
+// Row 2     s2         s6         s10       s14
+// Row 3     s3         s7         s11       s15
+//
+// ShiftRows:
+// Row 0: no shift
+// Row 1: left 1
+// Row 2: left 2
+// Row 3: left 3
 
 module shift_rows(
     input  [127:0] state_in,
     output [127:0] state_out
 );
+
     // Row 0 - unchanged
-    assign state_out[0*8   +: 8] = state_in[0*8  +: 8];   // s0  -> s0
-    assign state_out[4*8   +: 8] = state_in[4*8  +: 8];   // s4  -> s4
-    assign state_out[8*8   +: 8] = state_in[8*8  +: 8];   // s8  -> s8
-    assign state_out[12*8  +: 8] = state_in[12*8 +: 8];   // s12 -> s12
+
+    assign state_out[127:120] = state_in[127:120]; // s0 -> s0
+    assign state_out[95:88]   = state_in[95:88];   // s4 -> s4
+    assign state_out[63:56]   = state_in[63:56];   // s8 -> s8
+    assign state_out[31:24]   = state_in[31:24];   // s12 -> s12
+
 
     // Row 1 - shift left by 1
-    assign state_out[1*8   +: 8] = state_in[5*8  +: 8];   // s5  -> s1
-    assign state_out[5*8   +: 8] = state_in[9*8  +: 8];   // s9  -> s5
-    assign state_out[9*8   +: 8] = state_in[13*8 +: 8];   // s13 -> s9
-    assign state_out[13*8  +: 8] = state_in[1*8  +: 8];   // s1  -> s13
+
+    assign state_out[119:112] = state_in[87:80];   // s5 -> s1
+    assign state_out[87:80]   = state_in[55:48];   // s9 -> s5
+    assign state_out[55:48]   = state_in[23:16];   // s13 -> s9
+    assign state_out[23:16]   = state_in[119:112]; // s1 -> s13
+
 
     // Row 2 - shift left by 2
-    assign state_out[2*8   +: 8] = state_in[10*8 +: 8];   // s10 -> s2
-    assign state_out[6*8   +: 8] = state_in[14*8 +: 8];   // s14 -> s6
-    assign state_out[10*8  +: 8] = state_in[2*8  +: 8];   // s2  -> s10
-    assign state_out[14*8  +: 8] = state_in[6*8  +: 8];   // s6  -> s14
+
+    assign state_out[111:104] = state_in[47:40];   // s10 -> s2
+    assign state_out[79:72]   = state_in[15:8];    // s14 -> s6
+    assign state_out[47:40]   = state_in[111:104]; // s2 -> s10
+    assign state_out[15:8]    = state_in[79:72];   // s6 -> s14
+
 
     // Row 3 - shift left by 3
-    assign state_out[3*8   +: 8] = state_in[15*8 +: 8];   // s15 -> s3
-    assign state_out[7*8   +: 8] = state_in[3*8  +: 8];   // s3  -> s7
-    assign state_out[11*8  +: 8] = state_in[7*8  +: 8];   // s7  -> s11
-    assign state_out[15*8  +: 8] = state_in[11*8 +: 8];   // s11 -> s15
+
+    assign state_out[103:96] = state_in[7:0];      // s15 -> s3
+    assign state_out[71:64]  = state_in[103:96];   // s3 -> s7
+    assign state_out[39:32]  = state_in[71:64];    // s7 -> s11
+    assign state_out[7:0]    = state_in[39:32];    // s11 -> s15
 
 endmodule
